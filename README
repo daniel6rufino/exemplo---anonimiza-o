@@ -1,0 +1,200 @@
+# API de Compras com Anonimização de Dados
+
+Esta é uma API simples desenvolvida com Flask, com foco em demonstrar **técnicas de anonimização de dados sensíveis** em sistemas de cadastro de usuários e compras, além da aplicação do conceito de **soft delete (exclusão lógica)**.
+
+---
+
+## Usuários
+
+* Cadastro de usuários
+* Listagem de usuários com dados anonimizados
+* Desativação de usuários (soft delete)
+
+## Compras
+
+* Cadastro de compras associadas a um usuário
+* Listagem de todas as compras ativas
+* Desativação de compras (soft delete)
+
+---
+
+## Soft Delete (Exclusão Lógica)
+
+Ao invés de remover permanentemente os dados da aplicação, a API utiliza o conceito de **soft delete**, onde:
+
+* Um campo interno chamado **"ativo"** é utilizado para indicar se o registro está ativo ou não
+* Ao "deletar", o registro apenas tem seu status alterado para **ativo = False**
+* Os registros desativados **não aparecem nas rotas de listagem**
+* O histórico é preservado para auditoria, segurança e rastreabilidade
+
+Benefícios do soft delete:
+
+* Preserva o histórico de dados
+* Evita perda permanente de informações
+* Permite reativação futura
+* Melhora a rastreabilidade e auditoria
+* É uma prática recomendada em sistemas reais
+
+---
+
+## Técnicas de Anonimização Aplicadas
+
+Na rota de listagem de usuários, os seguintes tratamentos são aplicados:
+
+---
+
+### 1. Mascaramento de CPF
+
+Somente os dois últimos dígitos do CPF são exibidos.
+Todos os demais são substituídos por asteriscos.
+
+Exemplo visual:
+Um CPF real como 12345678900 é exibido como *********00
+
+---
+
+### 2. Supressão de RG
+
+O número real de RG não é exibido em nenhum momento na listagem.
+Sempre retorna um valor fixo mascarado no formato:
+
+**.***.***-*
+
+---
+
+### 3. Generalização da Idade (Ruído)
+
+A idade real é convertida para uma **faixa etária aproximada**, em intervalos de 10 anos.
+
+Exemplos:
+
+* Idade 22 → faixa 20~30
+* Idade 37 → faixa 30~40
+* Idade 41 → faixa 40~50
+
+Isso impede a identificação exata do usuário apenas pela idade.
+
+---
+
+## Rota Principal
+
+Rota de verificação da API:
+
+* Retorno esperado:
+  API de Compras - Working
+
+---
+
+## Rotas de Usuários
+
+### Cadastro de Usuário
+
+Permite cadastrar um novo usuário com os seguintes dados:
+
+* Nome
+* Email
+* CPF
+* RG
+* Idade
+
+Os dados reais de CPF e RG são armazenados internamente, mas **nunca são exibidos por completo na listagem**.
+
+---
+
+### Listagem de Usuários (Com Anonimização)
+
+Ao listar os usuários cadastrados, o retorno apresenta apenas **usuários ativos** e com os seguintes campos protegidos:
+
+* ID do usuário
+* Nome
+* Email
+* CPF mascarado
+* RG suprimido
+* Idade generalizada por faixa
+
+Exemplo de retorno formatado de forma descritiva:
+
+Usuário com:
+
+* ID: 1
+* Nome: Pessoa
+* Email: [pessoa@email.com](mailto:pessoa@email.com)
+* CPF: *********00
+* RG: **.***.***-*
+* Idade: 20~30
+
+Nenhum dado sensível real é exposto.
+
+---
+
+### Exclusão de Usuário (Soft Delete)
+
+Ao invés de remover o usuário da base, a API apenas o **desativa logicamente**.
+
+* O campo interno "ativo" passa a ser False
+* O usuário deixa de aparecer na listagem
+* O histórico permanece preservado
+
+Em caso de sucesso, retorna uma mensagem de confirmação.
+Caso o ID não exista, retorna um erro informando que o usuário não foi encontrado.
+
+---
+
+## Rotas de Compras
+
+### Cadastro de Compra
+
+Permite cadastrar uma compra associando-a a um usuário já existente e ativo.
+
+Campos utilizados:
+
+* Produto
+* Preço
+* Quantidade
+* ID do usuário
+
+O sistema verifica automaticamente se o usuário informado existe e está ativo antes de permitir o cadastro.
+
+O total da compra é calculado automaticamente.
+
+---
+
+### Listagem de Compras
+
+Lista apenas as **compras ativas**, exibindo:
+
+* ID da compra
+* Produto
+* Preço
+* Quantidade
+* Total calculado
+* ID do usuário responsável pela compra
+
+---
+
+### Exclusão de Compra (Soft Delete)
+
+Ao invés de remover a compra da base, a API apenas a **desativa logicamente**.
+
+* O campo interno "ativo" passa a ser False
+* A compra deixa de aparecer na listagem
+* O histórico da compra é preservado
+
+Retorna confirmação em caso de sucesso ou erro caso a compra não seja encontrada.
+
+---
+
+## Conclusão
+
+Esta API demonstra de forma prática como:
+
+* Criar uma API REST simples com Flask
+* Associar usuários a compras
+* Aplicar técnicas essenciais de anonimização de dados
+* Implementar soft delete de forma simples
+* Reduzir riscos de exposição de informações sensíveis
+* Preservar histórico de dados sem removê-los do sistema
+
+---
+
+Projeto com fins exclusivamente educacionais.
